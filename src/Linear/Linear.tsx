@@ -6,7 +6,7 @@ import { createMultiRows, createSingleRows, stackElements } from "../elementsToR
 import { isEqual } from "../isEqual";
 import { createTranslations } from "../sequence";
 import { InfiniteScroll } from "./InfiniteScroll";
-import { SeqBlock, SeqBlockProps } from "./SeqBlock";
+import { SeqBlock, SeqBlockProps, annotationsAboveSequenceGap } from "./SeqBlock";
 
 export interface LinearProps {
   annotations: Annotation[];
@@ -177,7 +177,9 @@ export default class Linear extends React.Component<LinearProps> {
         blockHeight += annotationRows[i].length * elementHeight;
       }
       if (annotationAboveRows[i].length) {
-        blockHeight += annotationAboveRows[i].length * elementHeight;
+        blockHeight +=
+          annotationAboveRows[i].length * elementHeight +
+          annotationsAboveSequenceGap(lineHeight, elementHeight, zoomed, seqType);
       }
       if (cutSiteRows[i].length) {
         blockHeight += lineHeight; // space for cutsite name
