@@ -26,6 +26,20 @@ export type FindXAndWidthElementType = (
   elements: NameRange[],
 ) => { overflowLeft: boolean; overflowRight: boolean; width: number; x: number };
 
+export const annotationsAboveSequenceGap = (
+  lineHeight: number,
+  elementHeight: number,
+  zoomed: boolean,
+  seqType: SeqType,
+) => {
+  if (!zoomed || seqType === "aa") return 0;
+  const emptyLowerHalfOfSequenceRow = lineHeight / 2;
+  const annotationBoxHeight = elementHeight * 0.8;
+  const paddingAboveAnnotationBox = annotationBoxHeight * 0.1;
+  const paddingBelowAnnotationBox = elementHeight - annotationBoxHeight - paddingAboveAnnotationBox;
+  return emptyLowerHalfOfSequenceRow + paddingAboveAnnotationBox - paddingBelowAnnotationBox;
+};
+
 export interface SeqBlockProps {
   annotationAboveRows: Annotation[][];
   annotationRows: Annotation[][];
@@ -283,7 +297,10 @@ export class SeqBlock extends React.PureComponent<SeqBlockProps> {
     const lastBase = firstBase + seq.length;
 
     const annAboveYDiff = 0;
-    const annAboveHeight = elementHeight * annotationAboveRows.length;
+    const annAboveHeight = annotationAboveRows.length
+      ? elementHeight * annotationAboveRows.length +
+        annotationsAboveSequenceGap(lineHeight, elementHeight, zoomed, seqType)
+      : 0;
 
     // height and yDiff of forward primers
     const primerFwdYDiff = annAboveYDiff + annAboveHeight;
