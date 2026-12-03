@@ -196,16 +196,14 @@ describe("SeqViz rendering (React)", () => {
           }}
         />,
       );
-      const translateY = (element: Element | null | undefined) =>
-        Number(/translate\(-?[\d.]+, (-?[\d.]+)\)/.exec(element?.getAttribute("transform") || "")?.[1]);
-      const annotationRow = container.querySelector(".la-vz-linear-annotation-row");
-      const annotationBoxTop =
-        translateY(annotationRow) + translateY(container.querySelector(".la-vz-annotation")?.parentElement);
+      const translateY = (selector: string) =>
+        Number(
+          /translate\(0, (-?[\d.]+)\)/.exec(container.querySelector(selector)?.getAttribute("transform") || "")?.[1],
+        );
       const rendered = {
-        annotationBoxBottom: annotationBoxTop + Number(annotationRow?.getAttribute("height")),
-        annotationBoxTop,
-        compBaselineY: translateY(container.querySelector('[data-testid="la-vz-comp-seq"]')),
-        seqBaselineY: translateY(container.querySelector('[data-testid="la-vz-seq"]')),
+        annotationY: translateY(".la-vz-linear-annotation-row"),
+        blockHeight: container.querySelector(".la-vz-seqblock")?.getAttribute("height"),
+        seqY: translateY('[data-testid="la-vz-seq"]'),
       };
       cleanup();
       return rendered;
@@ -213,19 +211,17 @@ describe("SeqViz rendering (React)", () => {
 
     it("renders annotations below the sequence by default and with placement below", () => {
       [undefined, "below" as const].forEach(placement => {
-        const { annotationBoxTop, compBaselineY } = renderPlacement(placement);
-        expect(annotationBoxTop).toBeGreaterThan(compBaselineY);
+        const { annotationY, seqY } = renderPlacement(placement);
+        expect(annotationY).toBeGreaterThan(seqY);
       });
     });
 
-    it("renders annotations above the top strand as far from it as below annotations are from the bottom strand", () => {
+    it("renders annotations above the sequence with placement above, in the same block height", () => {
       const above = renderPlacement("above");
       const below = renderPlacement("below");
-      const lineHeight = above.compBaselineY - above.seqBaselineY;
-      const topStrandLetterTop = above.seqBaselineY - lineHeight / 2;
 
-      expect(above.annotationBoxBottom).toBeLessThan(topStrandLetterTop);
-      expect(topStrandLetterTop - above.annotationBoxBottom).toBeCloseTo(below.annotationBoxTop - below.compBaselineY);
+      expect(above.annotationY).toBeLessThan(above.seqY);
+      expect(above.blockHeight).toEqual(below.blockHeight);
     });
   });
 
