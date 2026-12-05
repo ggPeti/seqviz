@@ -1,8 +1,20 @@
 import * as React from "react";
 
 import { InputRefFunc } from "../SelectionHandler";
-import { Annotation, CutSite, Highlight, NameRange, Primer, Range, SeqType, Size, Translation } from "../elements";
+import {
+  Annotation,
+  CutSite,
+  Highlight,
+  NameRange,
+  Primer,
+  Range,
+  SeqType,
+  Size,
+  Translation,
+  VariantProp,
+} from "../elements";
 import { seqBlock, svgText } from "../style";
+import { DisplayedVariant } from "../variants";
 import AnnotationRows from "./Annotations";
 import { CutSites } from "./CutSites";
 import Find from "./Find";
@@ -11,6 +23,7 @@ import IndexRow from "./Index";
 import PrimeRows from "./Primers";
 import Selection from "./Selection";
 import { TranslationRows } from "./Translations";
+import { Variants } from "./Variants";
 
 export type FindXAndWidthType = (
   n1?: number | null,
@@ -55,6 +68,8 @@ export interface SeqBlockProps {
   showIndex: boolean;
   size: Size;
   translationRows: Translation[][];
+  variantRows: DisplayedVariant[];
+  variants: VariantProp[];
   y: number;
   zoom: { linear: number };
   zoomed: boolean;
@@ -266,6 +281,8 @@ export class SeqBlock extends React.PureComponent<SeqBlockProps> {
       showIndex,
       size,
       translationRows,
+      variantRows,
+      variants,
       zoom,
       zoomed,
     } = this.props;
@@ -300,6 +317,10 @@ export class SeqBlock extends React.PureComponent<SeqBlockProps> {
     // height and yDiff of the complement strand
     const compYDiff = indexYDiff + indexHeight;
     const compHeight = zoomed && showComplement ? lineHeight : 0;
+    const strikeAboveBaseline = 0.28 * seqFontSize;
+    const strikeYs = (compHeight ? [indexYDiff, compYDiff] : [indexYDiff]).map(
+      rowYDiff => rowYDiff + lineHeight / 2 - strikeAboveBaseline,
+    );
 
     // height and yDiff of reverse primers
     const primerRevYDiff = compYDiff + compHeight;
@@ -369,6 +390,7 @@ export class SeqBlock extends React.PureComponent<SeqBlockProps> {
             seqType={seqType}
             showIndex={showIndex}
             size={size}
+            variants={variants}
             yDiff={indexRowYDiff}
             zoom={zoom}
           />
@@ -424,6 +446,19 @@ export class SeqBlock extends React.PureComponent<SeqBlockProps> {
           listenerOnly={false}
           seqBlockRef={this}
         />
+        {zoomed && (
+          <Variants
+            boxHeight={indexHeight + compHeight}
+            boxYDiff={indexYDiff - 3}
+            findXAndWidth={this.findXAndWidth}
+            firstBase={firstBase}
+            inputRef={inputRef}
+            lastBase={lastBase}
+            listenerOnly={false}
+            strikeYs={strikeYs}
+            variants={variantRows}
+          />
+        )}
         <Selection.Edges
           findXAndWidth={this.findXAndWidth}
           firstBase={firstBase}
@@ -553,6 +588,19 @@ export class SeqBlock extends React.PureComponent<SeqBlockProps> {
           listenerOnly={true}
           seqBlockRef={this}
         />
+        {zoomed && (
+          <Variants
+            boxHeight={indexHeight + compHeight}
+            boxYDiff={indexYDiff - 3}
+            findXAndWidth={this.findXAndWidth}
+            firstBase={firstBase}
+            inputRef={inputRef}
+            lastBase={lastBase}
+            listenerOnly={true}
+            strikeYs={strikeYs}
+            variants={variantRows}
+          />
+        )}
       </svg>
     );
   }
