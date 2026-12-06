@@ -25,6 +25,10 @@ import Selection from "./Selection";
 import { TranslationRows } from "./Translations";
 import { Variants } from "./Variants";
 
+// Roboto Mono metrics: glyph advance is 0.6em, cap height is ~0.71em
+const GLYPH_HALF_ADVANCE_EM = 0.3;
+const CAP_HALF_HEIGHT_EM = 0.355;
+
 export type FindXAndWidthType = (
   n1?: number | null,
   n2?: number | null,
@@ -245,9 +249,11 @@ export class SeqBlock extends React.PureComponent<SeqBlockProps> {
     }
 
     return (
-      // the +0.2 here and above is to offset the characters they're not right on the left edge. When they are,
-      // other elements look like they're shifted too far to the right.
-      <tspan key={i + bp + id} fill={color || undefined} x={charWidth * i + charWidth * 0.2}>
+      <tspan
+        key={i + bp + id}
+        fill={color || undefined}
+        x={charWidth * (i + 0.5) - this.props.seqFontSize * GLYPH_HALF_ADVANCE_EM}
+      >
         {bp}
       </tspan>
     );
@@ -317,9 +323,10 @@ export class SeqBlock extends React.PureComponent<SeqBlockProps> {
     // height and yDiff of the complement strand
     const compYDiff = indexYDiff + indexHeight;
     const compHeight = zoomed && showComplement ? lineHeight : 0;
+    const showCompRow = compHeight > 0 && seqType !== "aa";
     const strikeAboveBaseline = 0.28 * seqFontSize;
     const strikeYs = (compHeight ? [indexYDiff, compYDiff] : [indexYDiff]).map(
-      rowYDiff => rowYDiff + lineHeight / 2 - strikeAboveBaseline,
+      rowYDiff => rowYDiff + lineHeight / 2 + seqFontSize * CAP_HALF_HEIGHT_EM - strikeAboveBaseline,
     );
 
     // height and yDiff of reverse primers
@@ -341,7 +348,7 @@ export class SeqBlock extends React.PureComponent<SeqBlockProps> {
 
     // height and ydiff of the index row
     const elementGap =
-      primerRevRows.length + primerRevRows.length + annotationRows.length + translationRows.length ? 3 : 0;
+      primerFwdRows.length + primerRevRows.length + annotationRows.length + translationRows.length ? 3 : 0;
 
     const indexRowYDiff = annYDiff + annHeight + elementGap;
 
@@ -435,21 +442,22 @@ export class SeqBlock extends React.PureComponent<SeqBlockProps> {
           />
         )}
         <Highlights
-          compYDiff={compYDiff - 3}
+          compYDiff={compYDiff}
           findXAndWidth={this.findXAndWidthElement}
           firstBase={firstBase}
           highlights={highlights}
-          indexYDiff={indexYDiff - 3}
+          indexYDiff={indexYDiff}
           inputRef={inputRef}
           lastBase={lastBase}
           lineHeight={lineHeight}
           listenerOnly={false}
           seqBlockRef={this}
+          showCompRow={showCompRow}
         />
         {zoomed && (
           <Variants
             boxHeight={indexHeight + compHeight}
-            boxYDiff={indexYDiff - 3}
+            boxYDiff={indexYDiff}
             findXAndWidth={this.findXAndWidth}
             firstBase={firstBase}
             inputRef={inputRef}
@@ -467,16 +475,16 @@ export class SeqBlock extends React.PureComponent<SeqBlockProps> {
           selectEdgeHeight={selectEdgeHeight}
         />
         <Find
-          compYDiff={compYDiff - 3}
+          compYDiff={compYDiff}
           filteredRows={showComplement ? searchRows : searchRows.filter(r => r.direction === 1)}
           findXAndWidth={this.findXAndWidth}
           firstBase={firstBase}
-          indexYDiff={indexYDiff - 3}
+          indexYDiff={indexYDiff}
           inputRef={inputRef}
           lastBase={lastBase}
           lineHeight={lineHeight}
           listenerOnly={false}
-          zoomed={zoomed}
+          showCompRow={showCompRow}
         />
         {primerRevRows.length && (
           <PrimeRows
@@ -534,7 +542,7 @@ export class SeqBlock extends React.PureComponent<SeqBlockProps> {
             data-testid="la-vz-seq"
             id={id}
             style={svgText}
-            transform={`translate(0, ${indexYDiff + lineHeight / 2})`}
+            transform={`translate(0, ${indexYDiff + lineHeight / 2 + seqFontSize * CAP_HALF_HEIGHT_EM})`}
           >
             {seq.split("").map(this.seqTextSpan)}
           </text>
@@ -546,7 +554,7 @@ export class SeqBlock extends React.PureComponent<SeqBlockProps> {
             data-testid="la-vz-comp-seq"
             id={id}
             style={svgText}
-            transform={`translate(0, ${compYDiff + lineHeight / 2})`}
+            transform={`translate(0, ${compYDiff + lineHeight / 2 + seqFontSize * CAP_HALF_HEIGHT_EM})`}
           >
             {compSeq.split("").map(this.seqTextSpan)}
           </text>
@@ -559,39 +567,41 @@ export class SeqBlock extends React.PureComponent<SeqBlockProps> {
             inputRef={inputRef}
             lastBase={lastBase}
             lineHeight={lineHeight}
+            showComplement={compHeight > 0}
             size={size}
-            yDiff={cutSiteYDiff - 3}
+            yDiff={cutSiteYDiff}
             zoom={zoom}
           />
         )}
         <Find
-          compYDiff={compYDiff - 3}
+          compYDiff={compYDiff}
           filteredRows={showComplement ? searchRows : searchRows.filter(r => r.direction === 1)}
           findXAndWidth={this.findXAndWidth}
           firstBase={firstBase}
-          indexYDiff={indexYDiff - 3}
+          indexYDiff={indexYDiff}
           inputRef={inputRef}
           lastBase={lastBase}
           lineHeight={lineHeight}
           listenerOnly={true}
-          zoomed={zoomed}
+          showCompRow={showCompRow}
         />
         <Highlights
-          compYDiff={compYDiff - 3}
+          compYDiff={compYDiff}
           findXAndWidth={this.findXAndWidthElement}
           firstBase={firstBase}
           highlights={highlights}
-          indexYDiff={indexYDiff - 3}
+          indexYDiff={indexYDiff}
           inputRef={inputRef}
           lastBase={lastBase}
           lineHeight={lineHeight}
           listenerOnly={true}
           seqBlockRef={this}
+          showCompRow={showCompRow}
         />
         {zoomed && (
           <Variants
             boxHeight={indexHeight + compHeight}
-            boxYDiff={indexYDiff - 3}
+            boxYDiff={indexYDiff}
             findXAndWidth={this.findXAndWidth}
             firstBase={firstBase}
             inputRef={inputRef}

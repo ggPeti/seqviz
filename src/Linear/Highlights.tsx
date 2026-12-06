@@ -19,6 +19,7 @@ export const Highlights = (props: {
   lineHeight: number;
   listenerOnly: boolean;
   seqBlockRef: unknown;
+  showCompRow: boolean;
 }) => (
   <>
     {props.highlights.map((h, i) => (
@@ -41,6 +42,7 @@ const SingleHighlight = (props: {
   lineHeight: number;
   listenerOnly: boolean;
   seqBlockRef: unknown;
+  showCompRow: boolean;
 }) => {
   const { width, x } = props.findXAndWidth(props.index, props.highlight, props.highlights);
 
@@ -76,7 +78,7 @@ const SingleHighlight = (props: {
           y={props.indexYDiff}
         />
       )}
-      {props.highlight.direction !== 1 && (
+      {props.showCompRow && props.highlight.direction !== 1 && (
         <rect
           key={`linear-highlight-${props.highlight.id}-bottom`}
           ref={props.inputRef(props.highlight.id, {

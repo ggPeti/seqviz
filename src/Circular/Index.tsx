@@ -107,7 +107,8 @@ export class Index extends React.PureComponent<IndexProps> {
           {...findCoor(0, radius + 2 * lineHeight)}
           dominantBaseline="middle"
           style={letterStyle(i)}
-          transform={getRotation(i)}
+          textAnchor="middle"
+          transform={getRotation(i + 0.5)}
         >
           <tspan style={svgText}>{seqForCircular.charAt(i)}</tspan>
         </text>,
@@ -119,7 +120,8 @@ export class Index extends React.PureComponent<IndexProps> {
             {...findCoor(0, radius + lineHeight)}
             dominantBaseline="middle"
             style={letterStyle(i)}
-            transform={getRotation(i)}
+            textAnchor="middle"
+            transform={getRotation(i + 0.5)}
           >
             <tspan style={svgText}>{compSeqForCircular.charAt(i)}</tspan>
           </text>,
