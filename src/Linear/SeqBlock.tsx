@@ -314,7 +314,7 @@ export class SeqBlock extends React.PureComponent<SeqBlockProps> {
 
     // height and yDiff of cut sites
     const cutSiteYDiff = primerFwdYDiff + primerFwdHeight; // spacing for cutSite names
-    const cutSiteHeight = zoomed && cutSiteRows.length ? lineHeight : 0;
+    const cutSiteHeight = zoomed && cutSiteRows.some(c => c.name) ? lineHeight : 0;
 
     // height and yDiff of the sequence strand
     const indexYDiff = cutSiteYDiff + cutSiteHeight;
@@ -569,7 +569,7 @@ export class SeqBlock extends React.PureComponent<SeqBlockProps> {
             lineHeight={lineHeight}
             showComplement={compHeight > 0}
             size={size}
-            yDiff={cutSiteYDiff}
+            yDiff={indexYDiff}
             zoom={zoom}
           />
         )}

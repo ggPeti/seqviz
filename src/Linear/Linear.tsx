@@ -184,8 +184,8 @@ export default class Linear extends React.Component<LinearProps> {
       if (annotationAboveRows[i].length) {
         blockHeight += annotationAboveRows[i].length * elementHeight;
       }
-      if (zoomed && cutSiteRows[i].length) {
-        blockHeight += lineHeight; // space for cutsite name
+      if (zoomed && cutSiteRows[i].some(c => c.name)) {
+        blockHeight += lineHeight; // space for cutsite names
       }
 
       blockHeights[i] = blockHeight;

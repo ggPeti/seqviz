@@ -21,6 +21,7 @@ export const CutSites = (props: {
   lineHeight: number;
   showComplement: boolean;
   size: Size;
+  /** top of the sequence row; the enzyme name label sits in the row above it */
   yDiff: number;
   zoom: { linear: number };
 }) => {
@@ -52,7 +53,6 @@ export const CutSites = (props: {
   // Set cut-site label positions
   const labelledCutSites = withLabels(enhancedCutSites, size);
 
-  const lineYDiff = yDiff + lineHeight;
   return (
     <g className="la-vz-cut-sites">
       {labelledCutSites.map(c => {
@@ -66,7 +66,7 @@ export const CutSites = (props: {
                 style={{ ...svgText, cursor: "pointer", fontSize: 12 }}
                 textAnchor="start"
                 x={c.label.x}
-                y={lineYDiff - 3}
+                y={yDiff - 3}
                 onBlur={() => 0}
                 onFocus={() => 0}
                 onMouseOut={() => onCutSiteHover(c.c.id, false)}
@@ -88,10 +88,10 @@ export const CutSites = (props: {
                   viewer: "LINEAR",
                 })} // for highlighting
                 className={`la-vz-cut-site-highlight ${c.c.id}`}
-                d={`M ${c.highlight.x} ${lineYDiff}
-                    L ${c.highlight.x + c.highlight.width} ${lineYDiff}
-                    L ${c.highlight.x + c.highlight.width} ${lineYDiff + (showComplement ? 2 : 1) * lineHeight}
-                    L ${c.highlight.x} ${lineYDiff + (showComplement ? 2 : 1) * lineHeight} Z`}
+                d={`M ${c.highlight.x} ${yDiff}
+                    L ${c.highlight.x + c.highlight.width} ${yDiff}
+                    L ${c.highlight.x + c.highlight.width} ${yDiff + (showComplement ? 2 : 1) * lineHeight}
+                    L ${c.highlight.x} ${yDiff + (showComplement ? 2 : 1) * lineHeight} Z`}
                 style={c.c.color?.length ? { ...cutSiteHighlight, fill: c.c.color } : cutSiteHighlight}
                 onMouseOut={() => onCutSiteHover(c.c.id, false)}
                 onMouseOver={() => onCutSiteHover(c.c.id, true)}
@@ -102,22 +102,22 @@ export const CutSites = (props: {
             {c.top.render && (
               <path
                 className={`la-vz-cut-site ${c.c.id}`}
-                d={`M ${c.top.x} ${lineYDiff} L ${c.top.x} ${lineYDiff + lineHeight}`}
+                d={`M ${c.top.x} ${yDiff} L ${c.top.x} ${yDiff + lineHeight}`}
                 style={cutSite}
               />
             )}
             {c.connector.render && zoom > 10 && (
               <path
                 className={`la-vz-cut-site ${c.c.id}`}
-                d={`M ${c.connector.x} ${lineYDiff + lineHeight}
-                    L ${c.connector.x + c.connector.width} ${lineYDiff + lineHeight}`}
+                d={`M ${c.connector.x} ${yDiff + lineHeight}
+                    L ${c.connector.x + c.connector.width} ${yDiff + lineHeight}`}
                 style={cutSite}
               />
             )}
             {showComplement && c.bottom.render && zoom > 10 && (
               <path
                 className={`la-vz-cut-site ${c.c.id}`}
-                d={`M ${c.bottom.x} ${lineYDiff + lineHeight} L ${c.bottom.x} ${lineYDiff + 2 * lineHeight}`}
+                d={`M ${c.bottom.x} ${yDiff + lineHeight} L ${c.bottom.x} ${yDiff + 2 * lineHeight}`}
                 style={cutSite}
               />
             )}

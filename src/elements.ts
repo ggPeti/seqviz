@@ -107,7 +107,7 @@ export interface Enzyme {
   /** the index of the cut-site on the forward strand relative to the start of the recognition site. Omit if the enzyme doesn't cut the forward strand */
   fcut?: number;
 
-  /** name is the name of the enzyme. Used in the label above a cut-site */
+  /** name is the name of the enzyme. Used in the label above a cut-site; empty for no label */
   name: string;
 
   /** an optional range over which this enzyme's cut-sites should be limited */
